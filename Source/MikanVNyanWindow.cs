@@ -11,7 +11,7 @@ namespace MikanXR.VNyan
 	public class MikanVNyanWindow : IButtonClickedHandler
 	{
 		private const int k_width = 340;
-		private const int k_height = 1016;
+		private const int k_height = 1046;
 		private const int k_margin = 16;
 		private const int k_rowHeight = 30;
 		private const int k_labelWidth = 110;
@@ -23,6 +23,7 @@ namespace MikanXR.VNyan
 
 		private IVNyanUILabel _statusLabel;
 		private IVNyanUILabel _camerasLabel;
+		private IVNyanUILabel _avatarLabel;
 		private IVNyanUIDropdown _stageDropdown;
 		private readonly List<MikanStageObject> _stages = new List<MikanStageObject>();
 		private MikanStageObject _selectedStage;
@@ -72,6 +73,8 @@ namespace MikanXR.VNyan
 			_statusLabel = UI.createLabel(_panel, "Disconnected", k_margin, y, k_width - 2 * k_margin, k_rowHeight);
 			y -= k_rowHeight;
 			_camerasLabel = UI.createLabel(_panel, "", k_margin, y, k_width - 2 * k_margin, k_rowHeight);
+			y -= k_rowHeight;
+			_avatarLabel = UI.createLabel(_panel, "", k_margin, y, k_width - 2 * k_margin, k_rowHeight);
 			y -= k_rowHeight + 6;
 
 			UI.createLabel(_panel, "Editor host", k_margin, y, k_labelWidth, k_rowHeight);
@@ -289,6 +292,27 @@ namespace MikanXR.VNyan
 				}
 			}
 			_camerasLabel.setText($"{Client.SceneMirror.Objects.Count} objects, {cameras} cameras, {rendering} publishing");
+			_avatarLabel.setText(DescribeRecordingAvatar());
+		}
+
+		// What a take would record of the avatar as it stands
+		private string DescribeRecordingAvatar()
+		{
+			MikanRecordableAvatar avatar = _plugin.AvatarBinder.Recordable;
+			if (avatar == null)
+			{
+				return "Recording: no avatar";
+			}
+
+			switch (avatar.ModelState)
+			{
+				case MikanAvatarModelState.Ready:
+					return $"Recording: {avatar.AvatarName} with its model";
+				case MikanAvatarModelState.Reading:
+					return $"Recording: {avatar.AvatarName}, reading its model";
+				default:
+					return $"Recording: {avatar.AvatarName}, no model file";
+			}
 		}
 
 		private void RefreshRootFields()

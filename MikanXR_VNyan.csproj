@@ -46,6 +46,11 @@
       <HintPath>$(VNyanManagedDir)\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- A recorded avatar reads its rest pose from the Animator avatar's skeleton -->
+    <Reference Include="UnityEngine.AnimationModule">
+      <HintPath>$(VNyanManagedDir)\UnityEngine.AnimationModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="UnityEngine.AssetBundleModule">
       <HintPath>$(VNyanManagedDir)\UnityEngine.AssetBundleModule.dll</HintPath>
       <Private>false</Private>
