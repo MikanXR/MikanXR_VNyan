@@ -22,12 +22,14 @@ namespace MikanXR.VNyan
 		private MikanClient _client;
 		private MikanVNyanFreeCamera _freeCamera;
 		private MikanVNyanSceneTriggers _sceneTriggers;
+		private MikanVNyanAvatarBinder _avatarBinder;
 		private MikanVNyanWindow _window;
 
 		public static MikanVNyanPlugin Instance => s_instance;
 		public MikanClient Client => _client;
 		public GameObject Root => _root;
 		public MikanVNyanFreeCamera FreeCamera => _freeCamera;
+		public MikanVNyanAvatarBinder AvatarBinder => _avatarBinder;
 
 		public static void Start()
 		{
@@ -74,6 +76,7 @@ namespace MikanXR.VNyan
 			_freeCamera = _root.AddComponent<MikanVNyanFreeCamera>();
 			_sceneTriggers = _root.AddComponent<MikanVNyanSceneTriggers>();
 			_sceneTriggers.Bind(_client);
+			_avatarBinder = _root.AddComponent<MikanVNyanAvatarBinder>();
 			_window = new MikanVNyanWindow(this);
 			_root.AddComponent<MikanVNyanTicker>().Window = _window;
 

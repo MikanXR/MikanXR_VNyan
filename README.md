@@ -7,7 +7,7 @@ The plugin is one managed assembly plus a shader bundle. It compiles the [MikanX
 ## Layout
 
 - `MikanXR_VNyan.csproj`: the plugin assembly. It compiles `Runtime/**/*.cs` of the Unity package by link plus `Source/`.
-- `Source/`: the VNyan side. The plugin manifest VNyan starts, the settings store over VNyan's own, the plugin window, and the free camera with its settings window.
+- `Source/`: the VNyan side. The plugin manifest VNyan starts, the settings store over VNyan's own, the plugin window, the free camera with its settings window, and the binder that marks VNyan's avatar for recording.
 - `MikanXR_VNyanSDK/`: a Unity 2022.3.62f3 project with the VNyan SDK and the package, for VNyan-side Unity work such as custom objects.
 - `install.bat`: copies the assembly and the shader bundle into a VNyan install.
 - `tools/package.py`: writes the release zip from the built assembly and shader bundle, or checks one.
@@ -57,7 +57,7 @@ The Release check workflow downloads the zip from the release and runs `tools/pa
 
 ## Using
 
-The window shows the connection, the editor host and port, the world scale (Unity units per Mikan meter, 10 by default since VNyan avatars are human sized and the editor's scenes are tabletop sized), and the render settings: whether stencils render as knockouts, whether shadows are caught on them, whether the depth buffer is published (off by default, since the knockout already handles occlusion), whether camera frustums are drawn, whether the stencils show in VNyan's own view as translucent previews and the spot light cones as outlines, whether the editor's light environment and DMX spot lights light the VNyan scene and at what intensity scale, and the shadow strength. Below them, the Mikan root's placement in the VNyan scene and, per stage, the stage's placement. Editing a stage's fields pins it: the editor's own transform for that stage is ignored until "Follow editor". Everything persists in `MikanXRPlugin.cfg` under VNyan's profile.
+The window shows the connection, what a take would record of the avatar, the editor host and port, the world scale (Unity units per Mikan meter, 10 by default since VNyan avatars are human sized and the editor's scenes are tabletop sized), and the render settings: whether stencils render as knockouts, whether shadows are caught on them, whether the depth buffer is published (off by default, since the knockout already handles occlusion), whether camera frustums are drawn, whether the stencils show in VNyan's own view as translucent previews and the spot light cones as outlines, whether the editor's light environment and DMX spot lights light the VNyan scene and at what intensity scale, and the shadow strength. Below them, the Mikan root's placement in the VNyan scene and, per stage, the stage's placement. Editing a stage's fields pins it: the editor's own transform for that stage is ignored until "Follow editor". Everything persists in `MikanXRPlugin.cfg` under VNyan's profile.
 
 ### Free camera
 
@@ -78,6 +78,27 @@ A right button press over VNyan's UI is left to the UI. "Camera settings" opens 
 - clicking the right stick resets the view
 
 VNyan's camera presets still place the camera, and the free camera continues from where they put it. Node graphs can call the `MikanFreeCameraOn`, `MikanFreeCameraOff` and `MikanFreeCameraToggle` triggers, for example from a hotkey. The free camera settings persist in `MikanXRFreeCamera.cfg`.
+
+### Recording the avatar
+
+When the editor records a take, the plugin adds the avatar's performance to each shot, and the [MikanXR_Blender](https://github.com/MikanXR/MikanXR_Blender) add-on rebuilds the avatar in the shot from its VRM file and the recorded poses. Nothing needs setting up: the plugin marks whatever avatar VNyan has loaded, and follows it when another model is loaded. The recording itself is the Unity package's, and its README describes what a record holds.
+
+What records, for each picture the shot's Mikan camera renders:
+
+- every transform under the avatar's root as a joint, named as the VRM file names its nodes
+- the weights of the avatar's mesh blend shapes, by name
+- where the avatar stands in the editor's stage
+
+The model file is the one VNyan loaded the avatar from. The plugin reads its path from VNyan when the avatar appears, hashes the file, and uploads it to the editor once per recording. The third line of the plugin window says which avatar would record and whether its model file is known.
+
+Limits:
+
+- Only a `.vrm` file travels with a take. An avatar loaded from another kind of file, such as a `.vsfavatar`, records its poses with no model, and the add-on skips an avatar with no model.
+- VNyanInterface does not give the avatar's file, so the plugin reads `UiManager.CurrentAvatarFilePath`, a public member of VNyan itself. A VNyan build without it logs a warning, and avatars then record with no model.
+- Hashing takes a second or two for a large model. An avatar loaded while a take is recording joins it once the hash is known, as another avatar.
+- Blend shapes record as the mesh has them. An expression that changes a material or a texture does not record.
+- UniVRM adds a `secondary` object under the root for the spring bones of a VRM 0.x model. It records as a joint that matches no node of the file.
+- The avatar records at the size it has in the editor's scene. With a world scale of 10 it is a tenth of its VNyan size there, as it is in the composite.
 
 ### Scene triggers
 
